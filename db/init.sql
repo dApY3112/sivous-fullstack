@@ -1,0 +1,54 @@
+CREATE DATABASE IF NOT EXISTS sivous_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE sivous_db;
+
+CREATE TABLE IF NOT EXISTS services (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(255) NOT NULL,
+  description TEXT,
+  base_price DECIMAL(10,2) NOT NULL,
+  price_unit VARCHAR(50) DEFAULT '€/h',
+  city VARCHAR(255) NULL,
+  is_active TINYINT NOT NULL DEFAULT 1
+);
+
+CREATE TABLE IF NOT EXISTS cleaners (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(255) NOT NULL,
+  email VARCHAR(255) NULL,
+  phone VARCHAR(50) NULL,
+  city VARCHAR(255) NULL,
+  notes TEXT NULL,
+  is_active TINYINT NOT NULL DEFAULT 1,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS bookings (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  full_name VARCHAR(255) NOT NULL,
+  email VARCHAR(255) NOT NULL,
+  phone VARCHAR(50) NOT NULL,
+  city VARCHAR(255) NOT NULL,
+  address VARCHAR(255) NOT NULL,
+  service_type VARCHAR(255) NOT NULL,
+  booking_date DATE NOT NULL,
+  booking_time VARCHAR(10) NOT NULL,
+  start_at DATETIME NOT NULL,
+  end_at DATETIME NOT NULL,
+  hours DECIMAL(10,2) NOT NULL,
+  estimated_price DECIMAL(10,2) NULL,
+  notes TEXT NULL,
+  status VARCHAR(50) NOT NULL DEFAULT 'pending',
+  payment_status VARCHAR(50) NOT NULL DEFAULT 'unpaid',
+  cleaner_id INT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_bookings_cleaner FOREIGN KEY (cleaner_id) REFERENCES cleaners(id)
+);
+
+CREATE INDEX idx_bookings_start_end ON bookings(start_at, end_at);
+
+CREATE TABLE IF NOT EXISTS users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  email VARCHAR(255) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  role VARCHAR(50) NOT NULL DEFAULT 'admin'
+);
